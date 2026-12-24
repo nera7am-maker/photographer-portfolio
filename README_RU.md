@@ -11,6 +11,53 @@
 - `contacts.html` — контакты и форма-заготовка
 - `assets/css/style.css` — оформление и адаптивность
 - `assets/js/main.js` — меню, фильтры, lightbox, форма
+- `admin.html` — кабинет фотографа
+- `client-gallery.html` — страница скачивания по персональной ссылке
+- `supabase/` — схема базы данных и backend-функции галерей
+
+## Кабинет фотографа и клиентские галереи
+
+Для загрузки нужны проект Supabase и его хранилище. Секретный `service_role` key хранится только внутри Supabase и никогда не добавляется в файлы сайта.
+
+1. Создайте проект в Supabase и сохраните URL проекта и публичный anon/publishable key.
+2. В **SQL Editor** выполните содержимое `supabase/schema.sql`.
+3. В **Authentication → Users** вручную создайте пользователя фотографа с email и паролем. Отключите публичную регистрацию пользователей.
+4. Скопируйте UUID созданного пользователя и выполните в SQL Editor, подставив его:
+   ```sql
+   insert into public.gallery_admins (user_id) values ('UUID-ПОЛЬЗОВАТЕЛЯ');
+   ```
+5. Установите Supabase CLI, выполните `supabase login`, затем из папки проекта:
+   ```text
+   supabase link --project-ref ID-ПРОЕКТА
+   supabase functions deploy create-gallery
+   supabase functions deploy gallery-access
+   supabase functions deploy delete-gallery
+   supabase functions deploy cleanup-expired
+   ```
+6. В `assets/js/gallery-config.js` укажите URL проекта и публичный ключ. Этот ключ предназначен для браузера; `service_role` key сюда не вставляйте.
+7. Включите расширения **pg_cron**, **pg_net** и **Vault** в настройках базы данных Supabase. В Vault создайте секреты с именами `gallery_project_url` (URL проекта) и `gallery_service_role_key` (service role key из настроек API проекта).
+8. Выполните SQL для периодического удаления галерей. Задание запускается каждые 5 минут; доступ прекращается ровно через 7 дней. Файлы удаляются пакетами, а при сбое очистка повторяется при следующем запуске:
+   ```sql
+   select cron.schedule(
+     'delete-expired-galleries',
+     '*/5 * * * *',
+     $$
+     select net.http_post(
+       url := (select decrypted_secret from vault.decrypted_secrets where name = 'gallery_project_url') || '/functions/v1/cleanup-expired',
+       headers := jsonb_build_object(
+         'Content-Type', 'application/json',
+         'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'gallery_service_role_key')
+       ),
+       body := '{}'::jsonb
+     );
+     $$
+   );
+   ```
+9. После публикации откройте страницу `admin.html` на своём сайте (например, `https://ВАШ-ЛОГИН.github.io/photographer-portfolio/admin.html`), войдите созданными email и паролем, укажите название съёмки и загрузите фотографии. Скопируйте созданную ссылку и отправьте клиенту. Клиенту не нужен аккаунт.
+
+Ссылка содержит случайный секретный токен и доступна только 7 дней с момента создания галереи. Хранилище закрытое; фотографии выдаются через временные ссылки на скачивание, срок которых не выходит за срок галереи. При сбое расписания доступ всё равно прекращается по сроку, а физическое удаление повторится при следующем успешном запуске cleanup-функции.
+
+Перед настоящими съёмками проверьте полный цикл на тестовой галерее. Лимиты размера файлов, хранения и трафика зависят от тарифа Supabase; большие RAW-файлы могут потребовать увеличения лимитов проекта.
 
 ## Перед публикацией обязательно замените демонстрационные данные
 1. Логотип `Aren Akobyan` уже установлен. При необходимости измените его текст в HTML-файлах сайта.

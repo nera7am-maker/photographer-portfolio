@@ -1,0 +1,4 @@
+project_id = "photographer-portfolio"
+
+[functions.gallery-access]
+verify_jwt = false

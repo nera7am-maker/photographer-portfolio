@@ -1,0 +1,23 @@
+.gallery-panel{max-width:760px;padding:28px;background:var(--panel);border:1px solid var(--line)}
+.gallery-panel h2,.gallery-list-section h2{font:700 24px Onest,sans-serif;margin:0 0 20px}
+.gallery-panel label{display:grid;gap:8px;color:var(--text);font-size:13px}
+.gallery-panel input[type=file]{padding:12px}
+.gallery-panel .form small,.share-panel small,.gallery-list small,.photo-download-list small{color:var(--muted);font-size:12px}
+.gallery-message{max-width:760px;margin:18px 0;padding:12px 15px;background:var(--panel);border-left:3px solid var(--teal);overflow-wrap:anywhere}
+.gallery-message.is-error{border-color:var(--orange)}
+.gallery-dashboard-head{max-width:760px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.gallery-dashboard-head h2{font:700 24px Onest,sans-serif;margin:0}
+.gallery-panel button:disabled{opacity:.55;cursor:wait;transform:none}
+.share-panel{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.share-panel label{display:block;margin-bottom:8px;font-size:13px}
+.share-row{display:flex;gap:10px;margin-bottom:8px}
+.share-row input{min-width:0;flex:1;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:12px}
+.gallery-list-section{max-width:760px;margin-top:50px}
+.gallery-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.gallery-list li,.photo-download-list li{padding:16px;background:var(--panel);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.gallery-list li strong,.photo-download-list li strong{display:block;overflow-wrap:anywhere}
+.gallery-list li small,.photo-download-list li small{display:block;margin-top:4px}
+.photo-download-list{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photo-download-list li .filter{white-space:nowrap}
+.photo-download-list li>div{min-width:0}
+@media(max-width:560px){.gallery-panel{padding:20px}.share-row,.gallery-list li,.photo-download-list li{align-items:stretch;flex-direction:column}.share-row .filter,.photo-download-list li .filter{text-align:center}.photo-download-list{grid-template-columns:1fr}}
